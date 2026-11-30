@@ -1,0 +1,3 @@
+J'ai rencontré des difficultés pour créer le composant x-timer.ts, surtout la gestion du chronomètre avec setInterval() et clearInterval().
+J'ai finir par comprendre comment démarrer, arrêter et réinitialiser le chronomètre, ainsi que comment actualiser son affichage chaque seconde.
+J'ai utilisé l'IA pour obtenir des explications sur les fonctions TypeScript, corriger mes erreurs et mieux comprendre le fonctionnement.

@@ -11,7 +11,32 @@
     <main>
       <header>
         <h1>Arène</h1>
-        <score-board value="12" label="Cibles"></score-board>
+        <game-hud class="hud">
+          <score-board slot="score" value="0" label="Score"></score-board>
+          <x-timer slot="timer"></x-timer>
+          <div slot="actions">
+            <button id="start-game">Démarrer</button>
+             <div class="score">
+      <slot name="score"></slot>
+    </div>
+
+    <div class="timer">
+      <slot name="timer"></slot>
+    </div>
+
+    <div class="actions">
+      <slot name="actions"></slot>
+    </div>
+
+    <div class="game-over" hidden>
+      Partie terminée !
+    </div>
+
+    <button part="restart" hidden>
+      Rejouer
+    </button>
+          </div>
+        </game-hud>
       </header>
       <canvas id="arena" width="600" height="440"></canvas>
       <p id="message">Espace pour démarrer · flèches ou ZQSD pour tourner</p>

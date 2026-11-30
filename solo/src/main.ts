@@ -3,6 +3,8 @@ import { bindKeyboard } from './input.ts'
 import { ScoreBoard } from './components/score-board.ts'
 import { arena } from './levels/arena.ts'
 import { createRenderer } from './renderer.ts'
+import {XTimer} from './components/x-timer';
+import './components/game-hud';
 
 
 declare global {
@@ -10,7 +12,7 @@ interface HTMLElementTagNameMap {
 'score-board': ScoreBoard
 }
 }
-const board = document.querySelector('score-board') // ScoreBoard | null, sans <ScoreBoard>
+const board = document.querySelector('score-board')
 if (board !== null) board.value = 3
 
 const canvas = document.querySelector<HTMLCanvasElement>('#arena')
@@ -44,3 +46,38 @@ window.addEventListener('keydown', (event) => {
     game.start()
   }
 })
+
+
+const timer = document.querySelector<XTimer>('x-timer');
+const startButton = document.querySelector<HTMLButtonElement>(
+  '#start-game'
+);
+
+startButton?.addEventListener('click', () => {
+  timer?.start();
+
+  document.dispatchEvent(
+    new CustomEvent('game:start')
+  );
+});
+
+
+document.addEventListener('game:score', (event) => {
+  const customEvent = event as CustomEvent<number>;
+
+  if (board) {
+    board.value = customEvent.detail;
+  }
+});
+
+
+document.addEventListener('game:over', () => {
+  timer?.stop();
+});
+
+
+document.addEventListener('hud:restart', () => {
+  timer?.reset();
+  board && (board.value = 0);
+});
+
