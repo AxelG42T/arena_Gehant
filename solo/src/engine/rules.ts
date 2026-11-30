@@ -14,7 +14,8 @@ import {
   type Level,
   type Player,
   type PlayerSetup,
-  type Point} from './types.ts'
+  type Point,
+} from './types.ts'
 
 /** Marqueur de travail à faire : lève une erreur explicite. À supprimer une fois la fonction écrite. */
 function todo(name: string, ..._args: unknown[]): never {
@@ -75,20 +76,12 @@ export function isFree(state: GameState, p: Point): boolean {
  * deux fois, puis `flat()`), puis `filter` avec `isFree`, puis `filter` sur les cibles.
  */
 export function freeCells(state: GameState): Point[] {
-  const { width, height } = state.level
-
-  const cells = Array.from(
-    { length: height },
-    (_, y) =>
-      Array.from(
-        { length: width },
-        (_, x) => ({ x, y })
-      )
-  ).flat()
-
-  return cells
-    .filter(p => isFree(state, p))
-    .filter(p => !state.targets.some(t => samePoint(t, p)))
+  const {width, height} = state.level
+  const cells = Array.from({length: height}, (_, y) => Array.from({length: width}, (_, x) => ({x, y})))
+  const flatCells = cells.flat()
+  const result = flatCells.filter((cell) => isFree(state, cell))
+  const finalResult = result.filter((cell) => !state.targets.some((target) => samePoint(target, cell)))
+  return finalResult
 }
 
 /**
@@ -99,9 +92,11 @@ export function freeCells(state: GameState): Point[] {
  * Indice : `Math.floor(random() * cells.length)` puis `{ ...state, targets: [...state.targets, cell] }`.
  */
 export function spawnTarget(state: GameState, random: () => number): GameState {
-   const cells = freeCells(state)
+  const cells = freeCells(state)
 
-  if (cells.length === 0) return state
+  if (cells.length === 0) {
+    return state
+  }
 
   const index = Math.floor(random() * cells.length)
   const cell = cells[index]
@@ -125,13 +120,17 @@ export function spawnTarget(state: GameState, random: () => number): GameState {
  * Indice : `{ ...player, direction, trail, score }` construit le nouveau joueur.
  */
 export function movePlayer(state: GameState, player: Player, wanted: Direction | undefined): Player {
-  if (!player.alive) return player
 
-  const direction =
-    wanted === undefined || wanted === opposite(player.direction)
-      ? player.direction
-      : wanted
-    
+  if (!player.alive) {
+    return player
+  }
+
+  let direction = player.direction
+
+  if (wanted !== undefined && wanted !== opposite(player.direction)) {
+    direction = wanted
+  }
+
   const head = nextHead(player.trail[0], direction)
 
   if (!isFree(state, head)) {
@@ -142,14 +141,13 @@ export function movePlayer(state: GameState, player: Player, wanted: Direction |
     }
   }
 
-  const eatsTarget = state.targets.some(t => samePoint(t, head))
+  const ateTarget = state.targets.some((target) =>
+    samePoint(target, head)
+  )
 
-  const score = player.score + (eatsTarget ? 1 : 0)
+  const score = player.score + (ateTarget ? 1 : 0)
 
-  const trail = [
-    head,
-    ...player.trail
-  ].slice(0, BASE_LENGTH + score)
+  const trail = [head, ...player.trail].slice(0, BASE_LENGTH + score)
 
   return {
     ...player,
@@ -157,8 +155,6 @@ export function movePlayer(state: GameState, player: Player, wanted: Direction |
     trail,
     score
   }
-
-  return todo('movePlayer', state, player, wanted)
 }
 
 /** Complète les cibles jusqu'à TARGET_COUNT (sans faire avancer personne). */
