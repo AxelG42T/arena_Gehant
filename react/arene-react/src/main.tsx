@@ -1,9 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.tsx'
+import './native/score-board.ts' // enregistre <score-board> (composant natif de la S2)
+import { App } from './App.tsx'
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')
+if (root === null) throw new Error('#root introuvable')
+
+createRoot(root).render(
   <StrictMode>
     <App />
   </StrictMode>,
