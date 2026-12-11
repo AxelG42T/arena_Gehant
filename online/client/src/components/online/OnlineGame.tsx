@@ -1,7 +1,7 @@
 // La partie en ligne : le serveur envoie l'état, on le dessine ; on envoie nos virages.
 // Aucune règle du jeu ne tourne ici : le client est un écran et un clavier.
 
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import type { Direction, GameState } from '../../../../shared/src/engine/types.ts'
 import { ARROWS, WASD, bindKeyboard } from '../../input.ts'
 import { createRenderer } from '../../renderer.ts'
@@ -17,6 +17,21 @@ export function OnlineGame({ state, you, onTurn }: Props) {
   //      et dessiner une première fois. Pas de dépendance à `state` entier : la taille des cases ne change qu'avec le niveau.
   //   2. Un effet dépendant de [state] : drawRef.current?.(state).
   //   3. Un effet dépendant de [onTurn] : bindKeyboard(onTurn, ARROWS) et bindKeyboard(onTurn, WASD), débranchés au nettoyage.
+  
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if(canvas === null) return
+
+    drawRef.current = createRenderer(canvas, state);
+    drawRef.current(state) }, [state.level])
+    
+  useEffect(() => { drawRef.current?.(state) }, [state])
+  useEffect(() => {
+    const a = bindKeyboard(onTurn, ARROWS), b = bindKeyboard(onTurn, WASD)
+    return () => { a(); b() }
+  }, [onTurn])
+  
+  
   void canvasRef
   void drawRef
   void createRenderer
@@ -44,3 +59,4 @@ export function OnlineGame({ state, you, onTurn }: Props) {
     </section>
   )
 }
+

@@ -63,7 +63,7 @@ export function useWebSocket(onMessage: (message: ServerMessage) => void) {
           socketRef.current = null;
           if(closedByUs) return
           const delay = Math.min(1000 * 2 ** attempt, 8000)
-          attempt += 1
+          attempt++
           retry = setTimeout(connect, delay)
         }
         socket.onerror = () => {
