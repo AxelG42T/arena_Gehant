@@ -1,6 +1,6 @@
 // Rendu de l'état sur un canvas. Le renderer lit l'état, il ne le modifie jamais.
 
-import type { GameState, Point } from './engine/types.ts'
+import type { GameState, Point } from '../../shared/src/engine/types.ts'
 
 const COLORS = {
   background: '#141a2a',

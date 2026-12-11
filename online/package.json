@@ -1,18 +1,19 @@
 {
-  "name": "arene",
+  "name": "arene-online",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.4.0",
   "type": "module",
+  "workspaces": ["client", "server"],
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "typecheck": "tsc -p shared && tsc -p server && tsc -p client"
   },
   "devDependencies": {
     "typescript": "~6.0.2",
-    "vite": "^8.3.0",
     "vitest": "^5.0.1"
   }
 }
